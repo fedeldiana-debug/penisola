@@ -191,8 +191,8 @@
         </div>
       </div>
 
-      <!-- SELECTOR TABS -->
-      <div class="theme-tab-bar flex items-center bg-slate-100 p-1.5 rounded-2xl border border-slate-200 text-xs font-bold shadow-inner">
+      <!-- SELECTOR TABS (Visibile solo in Regia / Vista Tripla) -->
+      <div id="header-nav-bar" class="hidden theme-tab-bar flex items-center bg-slate-100 p-1.5 rounded-2xl border border-slate-200 text-xs font-bold shadow-inner">
         <!-- Torna a Scelta Iniziale -->
         <button onclick="switchView('landing')" type="button" id="btn-view-landing" class="px-3.5 py-2 rounded-xl transition-all flex items-center gap-1.5 bg-white text-slate-900 font-black shadow border border-slate-200">
           <i class="fa-solid fa-house"></i>
@@ -226,6 +226,11 @@
 
       <!-- CONTROLLI RAPIDI -->
       <div class="flex items-center gap-2">
+        <!-- Torna al Bivio (solo per Lavoratori / Chi Assume) -->
+        <button onclick="switchView('landing')" id="btn-back-to-bivio" class="hidden text-xs bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold px-3 py-1.5 rounded-xl border border-slate-300 flex items-center gap-1.5 transition shadow-sm">
+          <i class="fa-solid fa-arrow-left"></i>
+          <span>Cambia Ruolo</span>
+        </button>
         <!-- Tasto Cambio Stile Chiaro / Scuro -->
         <button onclick="toggleTheme()" id="btn-toggle-theme" title="Passa a Stile Scuro / Chiaro" class="text-xs bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold px-3 py-1.5 rounded-xl border border-slate-300 flex items-center gap-1.5 transition shadow-sm">
           <i class="fa-solid fa-moon text-indigo-600"></i>
@@ -2527,7 +2532,8 @@
       try { applyTheme(); } catch (e) {}
       try { updateLaunchModeUI(); } catch (e) {}
       try { populateDropdowns(); } catch (e) { console.error("populateDropdowns error:", e); }
-      try { switchView('landing'); } catch (e) { console.error("switchView error:", e); }
+      const startInRegia = typeof window !== 'undefined' && window.location && window.location.search.includes('regia=1');
+      try { switchView(startInRegia ? 'admin' : 'landing'); } catch (e) { console.error("switchView error:", e); }
     }
 
     function saveState() {
@@ -2610,7 +2616,13 @@
       currentView = viewName;
       const body = document.getElementById('app-body');
       const themeIndicator = document.getElementById('theme-indicator-badge');
+      const headerNavBar = document.getElementById('header-nav-bar');
+      const btnBackBivio = document.getElementById('btn-back-to-bivio');
       const isLight = currentTheme === 'light';
+
+      const isAdminView = (viewName === 'admin' || viewName === 'triple');
+      if (headerNavBar) headerNavBar.classList.toggle('hidden', !isAdminView);
+      if (btnBackBivio) btnBackBivio.classList.toggle('hidden', !(viewName === 'worker' || viewName === 'employer'));
 
       ['landing', 'worker', 'employer', 'admin', 'triple'].forEach(v => {
         const el = document.getElementById(`view-${v}`);
