@@ -3,6 +3,9 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#059669">
+  <link rel="manifest" href="manifest.json">
+  <link rel="apple-touch-icon" href="logo_vicinato_icona_whatsapp.jpg">
   <title>Vicinato Lavoro Sorrento — Il lavoro vicino casa per te</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
@@ -223,11 +226,11 @@
       </div>
 
       <!-- CONTROLLI RAPIDI -->
-      <div class="flex items-center gap-2">
+      <div id="header-right-controls" class="hidden flex items-center gap-2">
         <!-- Torna al Bivio (solo per Lavoratori / Chi Assume) -->
         <button onclick="switchView('landing')" id="btn-back-to-bivio" class="hidden text-xs bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold px-3 py-1.5 rounded-xl border border-slate-300 flex items-center gap-1.5 transition shadow-sm">
           <i class="fa-solid fa-arrow-left"></i>
-          <span>Cambia Ruolo</span>
+          <span>Esci / Cambia</span>
         </button>
         <!-- Tasto Cambio Stile Chiaro / Scuro -->
         <button onclick="toggleTheme()" id="btn-toggle-theme" title="Passa a Stile Scuro / Chiaro" class="text-xs bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold px-3 py-1.5 rounded-xl border border-slate-300 flex items-center gap-1.5 transition shadow-sm">
@@ -251,186 +254,111 @@
     <span id="toast-message">Notifica</span>
   </div>
 
+  <!-- MODAL ACCESSO / CREDENZIALI RAPIDE -->
+  <div id="modal-auth" class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white text-slate-900 border-2 border-slate-200 rounded-3xl max-w-md w-full p-6 shadow-2xl space-y-4">
+      <div class="flex items-center justify-between border-b border-slate-200 pb-3">
+        <div class="flex items-center gap-2.5">
+          <img src="logo_vicinato_icona_whatsapp.jpg" alt="Logo" class="w-9 h-9 rounded-xl object-cover border border-slate-200">
+          <div>
+            <h3 id="auth-modal-title" class="font-black text-base text-slate-900">Accesso App</h3>
+            <p class="text-[11px] text-slate-500">Vicinato Lavoro Sorrento • Accesso Riservato</p>
+          </div>
+        </div>
+        <button onclick="closeAuthModal()" class="text-slate-400 hover:text-slate-700 text-lg"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+
+      <form onsubmit="handleAuthSubmit(event)" class="space-y-3">
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">Nome / Nome Attività</label>
+          <input type="text" id="auth-name" required placeholder="Es. Marco Russo oppure Ristorante Il Mare" class="w-full bg-slate-50 border border-slate-300 rounded-xl p-2.5 text-xs font-semibold focus:outline-none focus:border-emerald-500">
+        </div>
+        <div class="grid grid-cols-2 gap-2.5">
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Comune</label>
+            <select id="auth-town" class="w-full bg-slate-50 border border-slate-300 rounded-xl p-2.5 text-xs font-bold">
+              <option value="Sorrento">Sorrento</option>
+              <option value="Sant'Agnello">Sant'Agnello</option>
+              <option value="Piano di Sorrento">Piano di Sorrento</option>
+              <option value="Meta">Meta</option>
+              <option value="Vico Equense">Vico Equense</option>
+              <option value="Massa Lubrense">Massa Lubrense</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">PIN Personale (4 cifre)</label>
+            <input type="password" id="auth-pin" maxlength="4" pattern="[0-9]{4}" placeholder="Es. 1234" required class="w-full bg-slate-50 border border-slate-300 rounded-xl p-2.5 text-xs font-bold tracking-widest">
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">WhatsApp o Email</label>
+          <input type="text" id="auth-contact" required placeholder="Es. 333 1234567" class="w-full bg-slate-50 border border-slate-300 rounded-xl p-2.5 text-xs font-semibold">
+        </div>
+        <button type="submit" id="auth-submit-btn" class="w-full bg-emerald-600 hover:bg-emerald-500 text-white font-black py-3 rounded-2xl text-xs uppercase tracking-wider transition shadow-lg">
+          Entra &amp; Salva Credenziali
+        </button>
+      </form>
+
+      <div class="pt-2 border-t border-slate-200 text-center space-y-2">
+        <button onclick="enterDemoAccount()" type="button" class="w-full py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition">
+          Oppure entra subito in Modalità Anteprima (Senza registrazione) →
+        </button>
+        <p class="text-[10px] text-slate-400">Su telefono puoi installare l'app sulla schermata Home dal menu del browser.</p>
+      </div>
+    </div>
+  </div>
+
   <!-- MAIN CONTAINER -->
   <main class="flex-1 max-w-7xl w-full mx-auto p-3 sm:p-6">
 
     <!-- ============================================================== -->
-    <!-- VIEW 0: LINK INIZIALE / LANDING PAGE DI BIVIO ("CHI SEI?") -->
+    <!-- VIEW 0: SCHERMATA INIZIALE ULTRA-PULITA (SOLO LOGO, NOME, 2 BOTTONI) -->
     <!-- ============================================================== -->
-    <div id="view-landing" class="max-w-4xl mx-auto py-6 sm:py-12 space-y-8 animate-fade-in">
+    <div id="view-landing" class="max-w-2xl mx-auto py-10 sm:py-20 space-y-10 animate-fade-in">
       
-      <!-- HERO INTRO -->
-      <div class="text-center space-y-3">
-        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/30 text-emerald-400 text-xs font-black uppercase tracking-wider">
-          <span class="w-2 h-2 rounded-full bg-emerald-400 badge-pulse-green"></span>
-          Personale &amp; Lavoro a Km Zero • Da Vico Equense a Massa Lubrense
+      <!-- LOGO + NOME -->
+      <div class="text-center space-y-4">
+        <img src="logo_vicinato_icona_whatsapp.jpg" alt="Vicinato Lavoro Sorrento" class="w-24 h-24 sm:w-28 sm:h-28 rounded-3xl mx-auto object-cover shadow-xl border-2 border-white">
+        <div>
+          <h2 class="text-3xl sm:text-5xl font-black text-slate-900 tracking-tight leading-tight">
+            <span class="bg-gradient-to-r from-emerald-600 via-teal-600 to-blue-700 bg-clip-text text-transparent">Vicinato Lavoro</span> Sorrento
+          </h2>
+          <p class="text-slate-500 text-sm sm:text-base font-semibold mt-1">
+            Personale &amp; Lavoro a Km Zero • Penisola Sorrentina
+          </p>
         </div>
-        <h2 class="text-3xl sm:text-5xl font-black text-white tracking-tight leading-tight">
-          <span class="bg-gradient-to-r from-emerald-400 via-teal-300 to-amber-300 bg-clip-text text-transparent">Vicinato Lavoro</span> Sorrento
-        </h2>
-        <p class="text-slate-300 text-sm sm:text-base max-w-xl mx-auto font-medium">
-          Trova staff affidabile di zona o lavora vicino casa: extra, stagionali e piccoli interventi in regola in tutta la Penisola Sorrentina.
-        </p>
       </div>
 
-      <!-- IL GRANDE BIVIO CROMATICO: DUE STRADE, DUE APP -->
-      <div class="grid grid-cols-1 md:grid-cols-2 gap-6 pt-4">
+      <!-- SOLO DUE BOTTONI PULITI -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-5 px-2">
         
-        <!-- CARD 1: CERCO LAVORO (VERDE SMERALDO SOLDI & GUADAGNO) -->
-        <div onclick="switchView('worker')" class="group cursor-pointer landing-card-worker bg-gradient-to-b from-emerald-950/80 via-slate-900 to-slate-950 border-4 border-emerald-500/60 hover:border-emerald-400 p-6 sm:p-8 rounded-[2.5rem] shadow-2xl cash-glow transition-all duration-300 transform hover:-translate-y-1.5 flex flex-col justify-between">
-          <div class="space-y-4">
-            <div class="flex items-center justify-between">
-              <div class="w-16 h-16 rounded-2xl bg-gradient-to-tr from-emerald-500 to-amber-400 text-slate-950 font-black text-2xl flex items-center justify-center shadow-lg shadow-emerald-500/30 group-hover:scale-110 transition">
-                <i class="fa-solid fa-coins"></i>
-              </div>
-              <span class="text-xs font-black uppercase tracking-wider px-3 py-1 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/40">
-                Vicinato Lavoro • Paga Garantita
-              </span>
-            </div>
-
-            <div>
-              <h3 class="text-2xl font-black text-white group-hover:text-emerald-400 transition">
-                SEI UN LAVORATORE?
-              </h3>
-              <p class="text-xs text-amber-300 font-bold uppercase tracking-wider mt-0.5">
-                Voglio Lavorare & Guadagnare Extra
-              </p>
-            </div>
-
-            <p class="text-xs text-slate-300 leading-relaxed">
-              Trova turni e incarichi pagati vicino a casa tua (Cameriere, Barista, Cuoco, Lavapiatti, Babysitter, Pulizie, <strong>Manutenzioni Elettriche, Idrauliche e Piccoli Lavori Casa/B&B</strong>). Scegli se lavorare con <strong>Partita IVA</strong> o <strong>Lavoro Occasionale / Libretto INPS</strong>, imposta il tuo raggio di km e accetta i lavori con un solo click.
-            </p>
-
-            <ul class="text-xs text-slate-300 space-y-1.5 pt-1">
-              <li class="flex items-center gap-2">
-                <i class="fa-solid fa-shield-halved text-emerald-500"></i> <strong>Paga Istantanea Garantita:</strong> soldi bloccati su Stripe prima di iniziare (zero attese)
-              </li>
-              <li class="flex items-center gap-2">
-                <i class="fa-solid fa-star text-amber-400"></i> <strong>Carriera Penisola:</strong> più turni svolgi con 5 stelle, più sblocchi tariffe orarie maggiorate
-              </li>
-              <li class="flex items-center gap-2">
-                <i class="fa-solid fa-file-signature text-blue-500"></i> <strong>100% in Regola:</strong> archivio personale con UniLav, cedolini e ricevute per il 730
-              </li>
-            </ul>
+        <button onclick="openRoleAccess('worker')" type="button" class="group bg-gradient-to-br from-emerald-500 to-teal-600 hover:from-emerald-400 hover:to-teal-500 text-white p-7 sm:p-8 rounded-[2rem] shadow-2xl shadow-emerald-500/25 transition-all duration-200 transform hover:-translate-y-1 flex flex-col items-center text-center gap-3 cursor-pointer">
+          <div class="w-16 h-16 rounded-2xl bg-white/20 flex items-center justify-center text-3xl group-hover:scale-110 transition">
+            <i class="fa-solid fa-user-check"></i>
           </div>
+          <span class="text-xl sm:text-2xl font-black tracking-tight">SEI UN LAVORATORE?</span>
+          <span class="text-xs font-bold text-emerald-100">Trova lavoro e turni vicino casa</span>
+          <span class="mt-2 inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-white text-emerald-800 text-xs font-black uppercase tracking-wider shadow">
+            Apri App Lavoratori <i class="fa-solid fa-arrow-right"></i>
+          </span>
+        </button>
 
-          <div class="pt-6">
-            <button onclick="switchView('worker'); event.stopPropagation();" type="button" class="w-full bg-gradient-to-r from-emerald-500 to-teal-400 group-hover:from-emerald-400 group-hover:to-teal-300 text-slate-950 font-black py-4 rounded-2xl text-sm uppercase tracking-wider transition shadow-xl shadow-emerald-500/30 flex items-center justify-center gap-2 cursor-pointer">
-              <span>ENTRA NELL'APP LAVORATORI</span>
-              <i class="fa-solid fa-arrow-right"></i>
-            </button>
-            <p class="text-center text-[10px] text-slate-400 mt-2 font-medium">Installabile subito su Android e iPhone (PWA)</p>
+        <button onclick="openRoleAccess('employer')" type="button" class="group bg-gradient-to-br from-blue-600 to-indigo-700 hover:from-blue-500 hover:to-indigo-600 text-white p-7 sm:p-8 rounded-[2rem] shadow-2xl shadow-blue-600/25 transition-all duration-200 transform hover:-translate-y-1 flex flex-col items-center text-center gap-3 cursor-pointer">
+          <div class="w-16 h-16 rounded-2xl bg-white/20 flex items-center justify-center text-3xl group-hover:scale-110 transition">
+            <i class="fa-solid fa-shield-halved"></i>
           </div>
-        </div>
-
-        <!-- CARD 2: CERCO PERSONALE (BLU ZAFFIRO FIDUCIA & TUTELA) -->
-        <div onclick="switchView('employer')" class="group cursor-pointer landing-card-employer bg-gradient-to-b from-blue-950/80 via-slate-900 to-slate-950 border-4 border-blue-500/60 hover:border-blue-400 p-6 sm:p-8 rounded-[2.5rem] shadow-2xl trust-glow transition-all duration-300 transform hover:-translate-y-1.5 flex flex-col justify-between">
-          <div class="space-y-4">
-            <div class="flex items-center justify-between">
-              <div class="w-16 h-16 rounded-2xl bg-gradient-to-tr from-blue-600 to-indigo-500 text-white font-black text-2xl flex items-center justify-center shadow-lg shadow-blue-500/30 group-hover:scale-110 transition">
-                <i class="fa-solid fa-shield-halved"></i>
-              </div>
-              <span class="text-xs font-black uppercase tracking-wider px-3 py-1 rounded-full bg-blue-500/20 text-blue-300 border border-blue-500/40">
-                Vicinato Staff • 100% In Regola
-              </span>
-            </div>
-
-            <div>
-              <h3 class="text-2xl font-black text-white group-hover:text-blue-400 transition">
-                CERCHI PERSONALE?
-              </h3>
-              <p class="text-xs text-blue-300 font-bold uppercase tracking-wider mt-0.5">
-                Ristoranti, Hotel o Privato per la Casa
-              </p>
-            </div>
-
-            <p class="text-xs text-slate-300 leading-relaxed">
-              Trova extra per il servizio di stasera, personale per casa o <strong>tecnici per piccoli guasti e manutenzioni (elettriche, idrauliche, riparazioni rapide)</strong> in 3 click. Se sei un <strong>Privato</strong> hai i voucher <strong>Libretto Famiglia INPS</strong> con assicurazione INAIL inclusa. Se sei una <strong>Struttura</strong> hai il report presenze certificato per il commercialista.
-            </p>
-
-            <ul class="text-xs text-slate-300 space-y-1.5 pt-1">
-              <li class="flex items-center gap-2">
-                <i class="fa-solid fa-life-ring text-amber-500"></i> <strong>Garanzia Sostituto SOS (Zero Bidone):</strong> rimpiazzo prioritario in 30-45 min se l'extra dà forfait
-              </li>
-              <li class="flex items-center gap-2">
-                <i class="fa-solid fa-user-tie text-blue-500"></i> <strong>UniLav al Commercialista in 1-Click:</strong> dati anagrafici inviati all'email paghe in tempo reale
-              </li>
-              <li class="flex items-center gap-2">
-                <i class="fa-solid fa-receipt text-emerald-500"></i> <strong>100% Deducibile con Fattura:</strong> azzeri il costo con il recupero fiscale IRES/IRAP
-              </li>
-            </ul>
-          </div>
-
-          <div class="pt-6">
-            <button onclick="switchView('employer'); event.stopPropagation();" type="button" class="w-full bg-gradient-to-r from-blue-600 to-indigo-600 group-hover:from-blue-500 group-hover:to-indigo-500 text-white font-black py-4 rounded-2xl text-sm uppercase tracking-wider transition shadow-xl shadow-blue-600/30 flex items-center justify-center gap-2 cursor-pointer">
-              <span>ENTRA NELL'APP CHI ASSUME</span>
-              <i class="fa-solid fa-arrow-right"></i>
-            </button>
-            <p class="text-center text-[10px] text-slate-400 mt-2 font-medium">Trova il candidato ideale in pochi minuti</p>
-          </div>
-        </div>
+          <span class="text-xl sm:text-2xl font-black tracking-tight">CERCHI PERSONALE?</span>
+          <span class="text-xs font-bold text-blue-100">Locali, B&amp;B o aiuto per la casa</span>
+          <span class="mt-2 inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-white text-blue-800 text-xs font-black uppercase tracking-wider shadow">
+            Apri App Chi Assume <i class="fa-solid fa-arrow-right"></i>
+          </span>
+        </button>
 
       </div>
 
-      <!-- ============================================================== -->
-      <!-- GARANZIE DI SERIETÀ & FIDUCIA ISTITUZIONALE -->
-      <!-- ============================================================== -->
-      <div class="pt-6 space-y-4">
-        <!-- BOX 3 PILASTRI DI AFFIDABILITÀ -->
-        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-          <div class="p-4 rounded-2xl bg-white border border-slate-200 shadow-sm flex items-center gap-3">
-            <div class="w-10 h-10 rounded-xl bg-emerald-100 text-emerald-800 flex items-center justify-center text-lg shrink-0 font-black">
-              <i class="fa-solid fa-vault"></i>
-            </div>
-            <div>
-              <h4 class="font-extrabold text-xs text-slate-900">Paga Bloccata Escrow</h4>
-              <p class="text-[11px] text-slate-500">I compensi sono garantiti prima dell'inizio del turno.</p>
-            </div>
-          </div>
-
-          <div class="p-4 rounded-2xl bg-white border border-slate-200 shadow-sm flex items-center gap-3">
-            <div class="w-10 h-10 rounded-xl bg-blue-100 text-blue-800 flex items-center justify-center text-lg shrink-0 font-black">
-              <i class="fa-solid fa-file-shield"></i>
-            </div>
-            <div>
-              <h4 class="font-extrabold text-xs text-slate-900">100% in Regola</h4>
-              <p class="text-[11px] text-slate-500">Dati diretti al commercialista per l'UniLav o Libretto INPS.</p>
-            </div>
-          </div>
-
-          <div class="p-4 rounded-2xl bg-white border border-slate-200 shadow-sm flex items-center gap-3">
-            <div class="w-10 h-10 rounded-xl bg-purple-100 text-purple-800 flex items-center justify-center text-lg shrink-0 font-black">
-              <i class="fa-solid fa-user-shield"></i>
-            </div>
-            <div>
-              <h4 class="font-extrabold text-xs text-slate-900">Privacy & Riservatezza</h4>
-              <p class="text-[11px] text-slate-500">Nessun dato pubblico sul web. Identità protetta al 100%.</p>
-            </div>
-          </div>
-        </div>
-
-        <!-- BOX DESK OPERATIVO PENISOLA -->
-        <div class="bg-gradient-to-r from-blue-50 via-slate-50 to-emerald-50 border border-slate-200 p-4 rounded-3xl flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-700 shadow-sm">
-          <div class="flex items-center gap-3 text-left">
-            <div class="w-10 h-10 rounded-2xl bg-blue-600 text-white flex items-center justify-center text-lg font-black shrink-0">
-              <i class="fa-solid fa-headset"></i>
-            </div>
-            <div>
-              <h5 class="font-extrabold text-slate-900">Desk Operativo Penisola Sorrentina</h5>
-              <p class="text-slate-600 text-[11px]">Assistenza e supporto turni attivi da Vico Equense a Massa Lubrense. Zero improvvisazione.</p>
-            </div>
-          </div>
-          <div class="shrink-0 flex items-center gap-2">
-            <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white border border-slate-300 font-extrabold text-slate-800 text-[11px] shadow-sm">
-              <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span> Desk Attivo
-            </span>
-          </div>
-        </div>
-      </div>
-      <div class="text-center pt-4">
-        <button onclick="switchView('admin')" class="text-xs text-slate-400 hover:text-cyan-400 font-bold transition inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-slate-900 border border-slate-800">
-          <i class="fa-solid fa-lock text-[10px]"></i>
-          <span>Sei il coordinatore della piattaforma? Accedi alla Regia Admin</span>
+      <div class="text-center pt-6">
+        <button onclick="switchView('admin')" class="text-[11px] text-slate-400 hover:text-slate-600 font-semibold transition">
+          <i class="fa-solid fa-lock text-[10px]"></i> Accesso Regia
         </button>
       </div>
 
@@ -453,8 +381,8 @@
               </div>
               <div>
                 <div class="flex items-center gap-1.5">
-                  <select id="worker-select" onchange="changeActiveWorker(this.value)" class="bg-emerald-950/80 text-white font-black text-sm rounded-xl px-2.5 py-1 border border-emerald-400/50 focus:outline-none">
-                  </select>
+                  <span id="worker-name-display" class="text-white font-black text-base tracking-tight">Marco Russo</span>
+                  <select id="worker-select" onchange="changeActiveWorker(this.value)" class="hidden"></select>
                   <button onclick="openWorkerProfileModal()" title="Modifica Profilo Lavoratore" class="text-xs bg-amber-400 hover:bg-amber-300 text-slate-950 p-1.5 rounded-xl font-bold transition shadow">
                     <i class="fa-solid fa-user-pen"></i>
                   </button>
@@ -548,8 +476,8 @@
               </div>
               <div>
                 <div class="flex items-center gap-1.5">
-                  <select id="employer-select" onchange="changeActiveEmployer(this.value)" class="bg-blue-950/80 text-white font-black text-sm rounded-xl px-2.5 py-1 border border-blue-400/50 focus:outline-none">
-                  </select>
+                  <span id="employer-name-display" class="text-white font-black text-base tracking-tight">Ristorante Il Buco</span>
+                  <select id="employer-select" onchange="changeActiveEmployer(this.value)" class="hidden"></select>
                   <button onclick="openEmployerProfileModal()" title="Modifica Dati & Profilo Committente" class="text-xs bg-white/20 hover:bg-white/30 text-white p-1.5 rounded-xl font-bold transition shadow border border-white/30">
                     <i class="fa-solid fa-building-circle-gear"></i>
                   </button>
@@ -2421,6 +2349,55 @@
         assignedWorkerId: null,
         workerCheckedIn: false,
         rating: null
+      },
+      {
+        id: 's-203',
+        casistica: 'standard',
+        contractType: 'seasonal',
+        employerId: 'e1',
+        employerName: 'Hotel Mediterraneo',
+        employerType: 'Struttura',
+        street: 'Corso Marion Crawford, 85',
+        town: "Sant'Agnello",
+        notes: 'Stagionale 2027 (Apr-Ott) - Contratto diretto',
+        role: 'Barista / Bartender',
+        date: 'Stagione 2027',
+        hours: 'Stagionale / Fisso',
+        durationHours: 160,
+        hourlyRate: 9,
+        netPay: 1450,
+        feeRatePercent: 25,
+        fee: 362.50,
+        totalCost: 1812.50,
+        dressCode: 'Divisa fornita',
+        status: 'pending',
+        assignedWorkerId: null,
+        workerCheckedIn: false,
+        rating: null
+      },
+      {
+        id: 's-204',
+        casistica: 'standard',
+        employerId: 'e4',
+        employerName: 'Casa Vacanze Le Sirene',
+        employerType: 'Struttura',
+        street: 'Via Filangieri, 18',
+        town: 'Vico Equense',
+        notes: 'Sostituzione 2 prese elettriche e lampada terrazzo',
+        role: 'Elettricista Rapido (Prese/Luci)',
+        date: 'Domani Mattina',
+        hours: '09:30 - 11:30 (2h)',
+        durationHours: 2,
+        hourlyRate: 25,
+        netPay: 50,
+        feeRatePercent: 15,
+        fee: 7.50,
+        totalCost: 57.50,
+        dressCode: 'Attrezzi propri',
+        status: 'pending',
+        assignedWorkerId: null,
+        workerCheckedIn: false,
+        rating: null
       }
     ];
 
@@ -2615,11 +2592,13 @@
       const body = document.getElementById('app-body');
       const themeIndicator = document.getElementById('theme-indicator-badge');
       const headerNavBar = document.getElementById('header-nav-bar');
+      const headerRightControls = document.getElementById('header-right-controls');
       const btnBackBivio = document.getElementById('btn-back-to-bivio');
       const isLight = currentTheme === 'light';
 
       const isAdminView = (viewName === 'admin' || viewName === 'triple');
       if (headerNavBar) headerNavBar.classList.toggle('hidden', !isAdminView);
+      if (headerRightControls) headerRightControls.classList.toggle('hidden', viewName === 'landing');
       if (btnBackBivio) btnBackBivio.classList.toggle('hidden', !(viewName === 'worker' || viewName === 'employer'));
 
       ['landing', 'worker', 'employer', 'admin', 'triple'].forEach(v => {
@@ -3483,11 +3462,90 @@ Codice Riferimento: INPS-LF-2026-NA-${currentFiscalShift.id}`;
       try { renderTripleView(); } catch (e) { console.error("Triple view render error:", e); }
     }
 
+    let pendingAuthRole = 'worker';
+    let deferredInstallPrompt = null;
+
+    if (typeof window !== 'undefined') {
+      window.addEventListener('beforeinstallprompt', (e) => {
+        e.preventDefault();
+        deferredInstallPrompt = e;
+      });
+    }
+
+    function openRoleAccess(role) {
+      pendingAuthRole = role;
+      const savedAuth = safeGetStorage('jm_user_auth_' + role);
+      if (savedAuth) {
+        switchView(role);
+        return;
+      }
+      const titleEl = document.getElementById('auth-modal-title');
+      const btnEl = document.getElementById('auth-submit-btn');
+      if (role === 'worker') {
+        if (titleEl) titleEl.textContent = 'Accesso App Lavoratori';
+        if (btnEl) btnEl.className = 'w-full bg-emerald-600 hover:bg-emerald-500 text-white font-black py-3 rounded-2xl text-xs uppercase tracking-wider transition shadow-lg';
+      } else {
+        if (titleEl) titleEl.textContent = 'Accesso App Chi Assume';
+        if (btnEl) btnEl.className = 'w-full bg-blue-600 hover:bg-blue-500 text-white font-black py-3 rounded-2xl text-xs uppercase tracking-wider transition shadow-lg';
+      }
+      document.getElementById('modal-auth').classList.remove('hidden');
+    }
+
+    function closeAuthModal() {
+      document.getElementById('modal-auth').classList.add('hidden');
+    }
+
+    function handleAuthSubmit(e) {
+      e.preventDefault();
+      const fullName = document.getElementById('auth-name').value.trim();
+      const town = document.getElementById('auth-town').value;
+      const pin = document.getElementById('auth-pin').value.trim();
+      const contact = document.getElementById('auth-contact').value.trim();
+      safeSetStorage('jm_user_auth_' + pendingAuthRole, JSON.stringify({ fullName, town, pin, contact }));
+
+      if (pendingAuthRole === 'worker') {
+        const w = workers.find(x => x.id === currentWorkerId) || workers[0];
+        if (w && fullName) {
+          const parts = fullName.split(' ');
+          w.name = parts[0];
+          w.surname = parts.slice(1).join(' ') || '';
+          w.town = town;
+          w.phone = contact;
+        }
+      } else {
+        const emp = employers.find(x => x.id === currentEmployerId) || employers[0];
+        if (emp && fullName) {
+          emp.name = fullName;
+          emp.town = town;
+          emp.phone = contact;
+        }
+      }
+      saveState();
+      renderAll();
+      closeAuthModal();
+      switchView(pendingAuthRole);
+      showToast(`Benvenuto ${fullName}! Accesso salvato.`);
+      if (deferredInstallPrompt) {
+        try { deferredInstallPrompt.prompt(); } catch (err) {}
+      }
+    }
+
+    function enterDemoAccount() {
+      closeAuthModal();
+      switchView(pendingAuthRole);
+      showToast('Accesso in modalità anteprima attivato.');
+      if (deferredInstallPrompt) {
+        try { deferredInstallPrompt.prompt(); } catch (err) {}
+      }
+    }
+
     function renderWorkerApp() {
       const worker = workers.find(w => w.id === currentWorkerId) || workers[0];
       if (!worker) return;
       
-      document.getElementById('worker-avatar').textContent = (worker.name[0] + worker.surname[0]).toUpperCase();
+      const workerNameDisplay = document.getElementById('worker-name-display');
+      if (workerNameDisplay) workerNameDisplay.textContent = `${worker.name} ${worker.surname}`.trim();
+      document.getElementById('worker-avatar').textContent = (worker.name[0] + (worker.surname ? worker.surname[0] : '')).toUpperCase();
       document.getElementById('worker-rating').textContent = `${worker.rating}`;
       document.getElementById('worker-residence-display').textContent = `${worker.street}, ${worker.town}`;
       document.getElementById('worker-piva-badge').textContent = worker.hasPiva ? 'P.IVA ✓' : 'Occasionale';
@@ -3756,6 +3814,8 @@ Codice Riferimento: INPS-LF-2026-NA-${currentFiscalShift.id}`;
 
     function renderEmployerApp() {
       const currentEmp = employers.find(e => e.id === currentEmployerId) || employers[0];
+      const empNameDisplay = document.getElementById('employer-name-display');
+      if (empNameDisplay) empNameDisplay.textContent = currentEmp.name;
       document.getElementById('employer-location').textContent = `${currentEmp.street}, ${currentEmp.town}`;
       document.getElementById('employer-type-badge').textContent = currentEmp.type;
 
