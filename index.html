@@ -2464,7 +2464,7 @@
       try {
         const storedWorkers = safeGetStorage('jm_workers_v7');
         const storedEmployers = safeGetStorage('jm_employers_v7');
-        const storedShifts = safeGetStorage('jm_shifts_v7');
+        const storedShifts = safeGetStorage('jm_shifts_v8');
         const storedRate = safeGetStorage('jm_platform_rate_v7');
 
         if (storedWorkers) {
@@ -2514,7 +2514,7 @@
     function saveState() {
       safeSetStorage('jm_workers_v7', JSON.stringify(workers));
       safeSetStorage('jm_employers_v7', JSON.stringify(employers));
-      safeSetStorage('jm_shifts_v7', JSON.stringify(shifts));
+      safeSetStorage('jm_shifts_v8', JSON.stringify(shifts));
       safeSetStorage('jm_platform_rate_v7', platformCommissionRate.toString());
       safeSetStorage('jm_launch_mode_v7', launchMode.toString());
     }
@@ -2636,6 +2636,7 @@
       } else if (viewName === 'worker') {
         const el = document.getElementById('view-worker');
         if (el) el.classList.remove('hidden');
+        try { renderWorkerApp(); } catch (e) {}
         const btn = document.getElementById('btn-view-worker');
         if (btn) btn.className = 'px-3.5 py-2 rounded-xl transition-all flex items-center gap-1.5 bg-emerald-500 text-slate-950 font-black shadow-lg shadow-emerald-500/30';
         if (body) {
@@ -2653,6 +2654,7 @@
       } else if (viewName === 'employer') {
         const el = document.getElementById('view-employer');
         if (el) el.classList.remove('hidden');
+        try { renderEmployerApp(); } catch (e) {}
         const btn = document.getElementById('btn-view-employer');
         if (btn) btn.className = 'px-3.5 py-2 rounded-xl transition-all flex items-center gap-1.5 bg-blue-600 text-white font-black shadow-lg shadow-blue-600/30';
         if (body) {
