@@ -175,7 +175,7 @@
   <!-- ============================================================== -->
   <!-- TOP GLOBAL NAV BAR: LOGO, BIVIO & SWITCHER RUOLI -->
   <!-- ============================================================== -->
-  <header class="bg-white/95 backdrop-blur-md border-b border-slate-200 px-4 py-3 sticky top-0 z-50 shadow-sm">
+  <header id="main-header" class="hidden bg-white/95 backdrop-blur-md border-b border-slate-200 px-4 py-3 sticky top-0 z-50 shadow-sm">
     <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-3">
       
       <!-- LOGO BRANDING CON CLICK PER TORNARE ALLA LANDING DI SCELTA -->
@@ -373,6 +373,12 @@
         
         <!-- Header App Lavoratore -->
         <div class="p-4 bg-gradient-to-b from-emerald-600 via-emerald-700 to-emerald-900 text-white shadow-lg">
+          <div class="flex items-center justify-between mb-2 pb-2 border-b border-white/15">
+            <button onclick="switchView('landing')" type="button" class="text-[11px] font-bold text-emerald-100 hover:text-white flex items-center gap-1">
+              <i class="fa-solid fa-arrow-left"></i> Esci
+            </button>
+            <span class="text-[10px] font-black uppercase tracking-wider text-emerald-100">Vicinato Lavoro Sorrento</span>
+          </div>
           
           <div class="flex items-center justify-between mb-3">
             <div class="flex items-center gap-2.5">
@@ -430,24 +436,27 @@
 
         <!-- Sintesi Preferenze Operative -->
         <div class="bg-slate-900 p-2.5 border-b border-emerald-900/60 flex items-center justify-between text-xs text-slate-300 px-4">
-          <div class="flex items-center gap-1">
-            <i class="fa-solid fa-route text-amber-400"></i> Raggio: <strong id="worker-radius-display" class="text-white font-extrabold">10 km</strong>
+          <div class="flex items-center gap-1.5">
+            <i class="fa-solid fa-car text-amber-400"></i> Max: <strong id="worker-radius-display" class="text-white font-extrabold">15 min auto</strong>
           </div>
-          <div class="flex items-center gap-1">
-            <i class="fa-solid fa-building text-blue-400"></i> Target: <strong id="worker-target-display" class="text-blue-300 font-bold">Entrambi</strong>
-          </div>
-          <div class="flex items-center gap-1">
-            <i class="fa-solid fa-hand-holding-dollar text-emerald-400"></i> Min: <strong id="worker-minrate-display" class="text-emerald-400 font-extrabold">12 €/h</strong>
+          <div class="flex items-center gap-1.5">
+            <i class="fa-solid fa-hand-holding-dollar text-emerald-400"></i> Paga Min: <strong id="worker-minrate-display" class="text-emerald-400 font-extrabold">12 €/h</strong>
           </div>
         </div>
 
-        <!-- Worker Sub-Tabs -->
-        <div class="flex gap-2 p-3 bg-slate-950">
-          <button onclick="setWorkerTab('available')" id="tab-worker-available" class="flex-1 py-2.5 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-400 text-slate-950 font-black shadow-lg shadow-emerald-500/20 transition flex items-center justify-center gap-1.5 text-xs">
-            <i class="fa-solid fa-bolt text-sm"></i> <span id="tab-worker-available-label">Opportunità Compatibili</span> (<span id="count-available-worker">0</span>)
+        <!-- Worker Sub-Tabs (3 Tasti: Opportunità, Da Effettuare, Effettuati) -->
+        <div class="grid grid-cols-3 gap-1.5 p-2.5 bg-slate-950">
+          <button onclick="setWorkerTab('available')" id="tab-worker-available" class="py-2.5 px-1.5 rounded-xl bg-gradient-to-r from-amber-400 to-orange-500 text-slate-950 font-black shadow-lg shadow-amber-500/30 transition flex flex-col items-center justify-center gap-0.5 text-[11px] leading-tight">
+            <span>🔥 Opportunità</span>
+            <span class="px-2 py-0.5 rounded-full bg-slate-950 text-amber-300 text-[10px] font-black" id="count-available-worker">0</span>
           </button>
-          <button onclick="setWorkerTab('my-shifts')" id="tab-worker-my-shifts" class="flex-1 py-2.5 rounded-xl bg-slate-900 text-slate-400 hover:text-white border border-slate-800 transition flex items-center justify-center gap-1.5 text-xs font-bold">
-            <i class="fa-solid fa-calendar-check"></i> I Miei Turni (<span id="count-my-shifts-worker">0</span>)
+          <button onclick="setWorkerTab('todo')" id="tab-worker-todo" class="py-2.5 px-1.5 rounded-xl bg-slate-900 text-slate-300 hover:text-white border border-slate-800 transition flex flex-col items-center justify-center gap-0.5 text-[11px] font-bold leading-tight">
+            <span>📅 Da Effettuare</span>
+            <span class="px-2 py-0.5 rounded-full bg-slate-800 text-slate-300 text-[10px] font-black" id="count-todo-worker">0</span>
+          </button>
+          <button onclick="setWorkerTab('done')" id="tab-worker-done" class="py-2.5 px-1.5 rounded-xl bg-slate-900 text-slate-300 hover:text-white border border-slate-800 transition flex flex-col items-center justify-center gap-0.5 text-[11px] font-bold leading-tight">
+            <span>✅ Effettuati</span>
+            <span class="px-2 py-0.5 rounded-full bg-slate-800 text-slate-300 text-[10px] font-black" id="count-done-worker">0</span>
           </button>
         </div>
 
@@ -468,6 +477,12 @@
         
         <!-- Header App Chi Assume -->
         <div class="p-4 bg-gradient-to-b from-blue-600 via-blue-700 to-indigo-900 text-white shadow-lg">
+          <div class="flex items-center justify-between mb-2 pb-2 border-b border-white/15">
+            <button onclick="switchView('landing')" type="button" class="text-[11px] font-bold text-blue-100 hover:text-white flex items-center gap-1">
+              <i class="fa-solid fa-arrow-left"></i> Esci
+            </button>
+            <span class="text-[10px] font-black uppercase tracking-wider text-blue-100">Vicinato Staff Sorrento</span>
+          </div>
           
           <div class="flex items-center justify-between mb-3">
             <div class="flex items-center gap-2.5">
@@ -592,13 +607,19 @@
           </button>
         </div>
 
-        <!-- Sub-Tabs Chi Assume -->
-        <div class="flex gap-2 p-3 bg-slate-950">
-          <button onclick="setEmployerTab('active')" id="tab-emp-active" class="flex-1 py-2.5 rounded-xl bg-gradient-to-r from-blue-600 to-indigo-600 text-white font-black shadow-lg shadow-blue-600/30 transition flex items-center justify-center gap-1.5 text-xs">
-            <i class="fa-solid fa-clock-rotate-left"></i> Richieste Attive (<span id="count-emp-active">0</span>)
+        <!-- Sub-Tabs Chi Assume (3 Tasti: Le Mie Richieste, Profili Consigliati, Storico) -->
+        <div class="grid grid-cols-3 gap-1.5 p-2.5 bg-slate-950">
+          <button onclick="setEmployerTab('active')" id="tab-emp-active" class="py-2.5 px-1.5 rounded-xl bg-gradient-to-r from-blue-600 to-indigo-600 text-white font-black shadow-lg shadow-blue-600/30 transition flex flex-col items-center justify-center gap-0.5 text-[11px] leading-tight">
+            <span>📋 Le Mie Richieste</span>
+            <span class="px-2 py-0.5 rounded-full bg-white/20 text-white text-[10px] font-black" id="count-emp-active">0</span>
           </button>
-          <button onclick="setEmployerTab('history')" id="tab-emp-history" class="flex-1 py-2.5 rounded-xl bg-slate-900 text-slate-400 hover:text-white border border-slate-800 transition flex items-center justify-center gap-1.5 text-xs font-bold">
-            <i class="fa-solid fa-file-invoice text-amber-400"></i> Storico & Ricevute
+          <button onclick="setEmployerTab('profiles')" id="tab-emp-profiles" class="py-2.5 px-1.5 rounded-xl bg-slate-900 text-amber-300 hover:text-white border border-amber-500/40 transition flex flex-col items-center justify-center gap-0.5 text-[11px] font-bold leading-tight">
+            <span>⭐ Profili per Te</span>
+            <span class="px-2 py-0.5 rounded-full bg-amber-400 text-slate-950 text-[10px] font-black" id="count-emp-profiles">0</span>
+          </button>
+          <button onclick="setEmployerTab('history')" id="tab-emp-history" class="py-2.5 px-1.5 rounded-xl bg-slate-900 text-slate-300 hover:text-white border border-slate-800 transition flex flex-col items-center justify-center gap-0.5 text-[11px] font-bold leading-tight">
+            <span>🧾 Storico &amp; Fisco</span>
+            <span class="px-2 py-0.5 rounded-full bg-slate-800 text-slate-300 text-[10px] font-black" id="count-emp-history">0</span>
           </button>
         </div>
 
@@ -1095,12 +1116,12 @@
 
         <div class="grid grid-cols-2 gap-3 bg-slate-950 p-3 rounded-2xl border border-slate-800">
           <div>
-            <label class="block text-[11px] font-bold text-slate-300 mb-1">Raggio Max (Km)</label>
+            <label class="block text-[11px] font-bold text-slate-300 mb-1">Distanza Max (Minuti in Auto)</label>
             <select id="wp-max-km" class="w-full bg-slate-900 border border-slate-800 text-white rounded-xl p-2 text-xs font-semibold focus:outline-none">
-              <option value="3">Entro 3 km</option>
-              <option value="5">Entro 5 km</option>
-              <option value="10" selected>Entro 10 km</option>
-              <option value="20">Tutta la Penisola</option>
+              <option value="10">Entro 10 min auto</option>
+              <option value="15" selected>Entro 15 min auto</option>
+              <option value="25">Entro 25 min auto</option>
+              <option value="45">Tutta la Penisola (~40 min)</option>
             </select>
           </div>
           <div>
@@ -2024,6 +2045,13 @@
       return 6.0;
     }
 
+    function calculateDriveMinutes(townA, townB) {
+      if (townA === townB) return 5;
+      const km = calculateDistance(townA, townB);
+      // In Penisola Sorrentina: ~2.8 min per km considerando traffico/curve
+      return Math.max(5, Math.round(km * 2.8));
+    }
+
     const INITIAL_WORKERS = [
       {
         id: 'w_mario',
@@ -2590,6 +2618,7 @@
     function switchView(viewName) {
       currentView = viewName;
       const body = document.getElementById('app-body');
+      const mainHeader = document.getElementById('main-header');
       const themeIndicator = document.getElementById('theme-indicator-badge');
       const headerNavBar = document.getElementById('header-nav-bar');
       const headerRightControls = document.getElementById('header-right-controls');
@@ -2597,9 +2626,10 @@
       const isLight = currentTheme === 'light';
 
       const isAdminView = (viewName === 'admin' || viewName === 'triple');
+      if (mainHeader) mainHeader.classList.toggle('hidden', !isAdminView);
       if (headerNavBar) headerNavBar.classList.toggle('hidden', !isAdminView);
-      if (headerRightControls) headerRightControls.classList.toggle('hidden', viewName === 'landing');
-      if (btnBackBivio) btnBackBivio.classList.toggle('hidden', !(viewName === 'worker' || viewName === 'employer'));
+      if (headerRightControls) headerRightControls.classList.toggle('hidden', !isAdminView);
+      if (btnBackBivio) btnBackBivio.classList.toggle('hidden', true);
 
       ['landing', 'worker', 'employer', 'admin', 'triple'].forEach(v => {
         const el = document.getElementById(`view-${v}`);
@@ -2752,28 +2782,36 @@
     function setWorkerTab(tab) {
       currentWorkerTab = tab;
       const btnAv = document.getElementById('tab-worker-available');
-      const btnMy = document.getElementById('tab-worker-my-shifts');
-      if (tab === 'available') {
-        btnAv.className = 'flex-1 py-2.5 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-400 text-slate-950 font-black shadow-lg shadow-emerald-500/20 transition flex items-center justify-center gap-1.5 text-xs';
-        btnMy.className = 'flex-1 py-2.5 rounded-xl bg-slate-900 text-slate-400 hover:text-white border border-slate-800 transition flex items-center justify-center gap-1.5 text-xs font-bold';
-      } else {
-        btnMy.className = 'flex-1 py-2.5 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-400 text-slate-950 font-black shadow-lg shadow-emerald-500/20 transition flex items-center justify-center gap-1.5 text-xs';
-        btnAv.className = 'flex-1 py-2.5 rounded-xl bg-slate-900 text-slate-400 hover:text-white border border-slate-800 transition flex items-center justify-center gap-1.5 text-xs font-bold';
-      }
+      const btnTodo = document.getElementById('tab-worker-todo');
+      const btnDone = document.getElementById('tab-worker-done');
+      const inactiveCls = 'py-2.5 px-1.5 rounded-xl bg-slate-900 text-slate-300 hover:text-white border border-slate-800 transition flex flex-col items-center justify-center gap-0.5 text-[11px] font-bold leading-tight';
+      if (btnAv) btnAv.className = tab === 'available'
+        ? 'py-2.5 px-1.5 rounded-xl bg-gradient-to-r from-amber-400 to-orange-500 text-slate-950 font-black shadow-lg shadow-amber-500/30 transition flex flex-col items-center justify-center gap-0.5 text-[11px] leading-tight'
+        : 'py-2.5 px-1.5 rounded-xl bg-slate-900 text-amber-300 hover:text-white border border-amber-500/40 transition flex flex-col items-center justify-center gap-0.5 text-[11px] font-bold leading-tight';
+      if (btnTodo) btnTodo.className = tab === 'todo'
+        ? 'py-2.5 px-1.5 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-400 text-slate-950 font-black shadow-lg shadow-emerald-500/20 transition flex flex-col items-center justify-center gap-0.5 text-[11px] leading-tight'
+        : inactiveCls;
+      if (btnDone) btnDone.className = tab === 'done'
+        ? 'py-2.5 px-1.5 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-400 text-slate-950 font-black shadow-lg shadow-emerald-500/20 transition flex flex-col items-center justify-center gap-0.5 text-[11px] leading-tight'
+        : inactiveCls;
       renderWorkerApp();
     }
 
     function setEmployerTab(tab) {
       currentEmployerTab = tab;
       const btnAct = document.getElementById('tab-emp-active');
+      const btnProf = document.getElementById('tab-emp-profiles');
       const btnHis = document.getElementById('tab-emp-history');
-      if (tab === 'active') {
-        btnAct.className = 'flex-1 py-2.5 rounded-xl bg-gradient-to-r from-blue-600 to-indigo-600 text-white font-black shadow-lg shadow-blue-600/30 transition flex items-center justify-center gap-1.5 text-xs';
-        btnHis.className = 'flex-1 py-2.5 rounded-xl bg-slate-900 text-slate-400 hover:text-white border border-slate-800 transition flex items-center justify-center gap-1.5 text-xs font-bold';
-      } else {
-        btnHis.className = 'flex-1 py-2.5 rounded-xl bg-gradient-to-r from-blue-600 to-indigo-600 text-white font-black shadow-lg shadow-blue-600/30 transition flex items-center justify-center gap-1.5 text-xs';
-        btnAct.className = 'flex-1 py-2.5 rounded-xl bg-slate-900 text-slate-400 hover:text-white border border-slate-800 transition flex items-center justify-center gap-1.5 text-xs font-bold';
-      }
+      const inactiveCls = 'py-2.5 px-1.5 rounded-xl bg-slate-900 text-slate-300 hover:text-white border border-slate-800 transition flex flex-col items-center justify-center gap-0.5 text-[11px] font-bold leading-tight';
+      if (btnAct) btnAct.className = tab === 'active'
+        ? 'py-2.5 px-1.5 rounded-xl bg-gradient-to-r from-blue-600 to-indigo-600 text-white font-black shadow-lg shadow-blue-600/30 transition flex flex-col items-center justify-center gap-0.5 text-[11px] leading-tight'
+        : inactiveCls;
+      if (btnProf) btnProf.className = tab === 'profiles'
+        ? 'py-2.5 px-1.5 rounded-xl bg-gradient-to-r from-amber-400 to-orange-500 text-slate-950 font-black shadow-lg shadow-amber-500/30 transition flex flex-col items-center justify-center gap-0.5 text-[11px] leading-tight'
+        : 'py-2.5 px-1.5 rounded-xl bg-slate-900 text-amber-300 hover:text-white border border-amber-500/40 transition flex flex-col items-center justify-center gap-0.5 text-[11px] font-bold leading-tight';
+      if (btnHis) btnHis.className = tab === 'history'
+        ? 'py-2.5 px-1.5 rounded-xl bg-gradient-to-r from-blue-600 to-indigo-600 text-white font-black shadow-lg shadow-blue-600/30 transition flex flex-col items-center justify-center gap-0.5 text-[11px] leading-tight'
+        : inactiveCls;
       renderEmployerApp();
     }
 
@@ -3551,11 +3589,11 @@ Codice Riferimento: INPS-LF-2026-NA-${currentFiscalShift.id}`;
       document.getElementById('worker-rating').textContent = `${worker.rating}`;
       document.getElementById('worker-residence-display').textContent = `${worker.street}, ${worker.town}`;
       document.getElementById('worker-piva-badge').textContent = worker.hasPiva ? 'P.IVA ✓' : 'Occasionale';
+      const maxMinutes = worker.maxKm || 15;
       document.getElementById('worker-earnings').textContent = `€ ${worker.totalEarned.toFixed(2)}`;
       document.getElementById('worker-completed-count').textContent = worker.shifts;
-      document.getElementById('worker-radius-display').textContent = `${worker.maxKm} km`;
-      document.getElementById('worker-target-display').textContent = worker.targetPref;
-      document.getElementById('worker-minrate-display').textContent = `${worker.minRate} €/h`;
+      document.getElementById('worker-radius-display').textContent = `${maxMinutes} min auto`;
+      document.getElementById('worker-minrate-display').textContent = `${worker.minRate || 12} €/h`;
 
       const statusBtn = document.getElementById('worker-status-btn');
       const statusText = document.getElementById('worker-status-text');
@@ -3568,32 +3606,28 @@ Codice Riferimento: INPS-LF-2026-NA-${currentFiscalShift.id}`;
       }
 
       let availableShifts = shifts.filter(s => (s.status === 'pending' || s.status === 'matching') && !s.assignedWorkerId);
-      
-      // Filtro per target pref
-      if (worker.targetPref === 'Privati') {
-        availableShifts = availableShifts.filter(s => s.employerType === 'Privato');
-      } else if (worker.targetPref === 'Strutture') {
-        availableShifts = availableShifts.filter(s => s.employerType === 'Struttura');
-      }
 
       availableShifts = availableShifts.map(s => {
-        const dist = calculateDistance(worker.town, s.town);
+        const driveMin = calculateDriveMinutes(worker.town, s.town);
         const matchesRole = worker.roles.some(r => r.toLowerCase().includes(s.role.toLowerCase().split(' ')[0]));
-        const meetsRate = s.hourlyRate >= worker.minRate;
-        const withinRadius = dist <= worker.maxKm;
-        return { ...s, distanceKm: dist, matchesRole, meetsRate, withinRadius };
+        const meetsRate = s.hourlyRate >= (worker.minRate || 10);
+        const withinRadius = driveMin <= maxMinutes;
+        return { ...s, driveMin, matchesRole, meetsRate, withinRadius };
       });
 
       availableShifts.sort((a, b) => {
         if (a.withinRadius && !b.withinRadius) return -1;
         if (!a.withinRadius && b.withinRadius) return 1;
-        return a.distanceKm - b.distanceKm;
+        return a.driveMin - b.driveMin;
       });
 
       const myShifts = shifts.filter(s => s.assignedWorkerId === worker.id);
+      const todoShifts = myShifts.filter(s => s.status === 'confirmed' || s.status === 'in-service');
+      const doneShifts = myShifts.filter(s => s.status === 'completed');
 
       document.getElementById('count-available-worker').textContent = availableShifts.length;
-      document.getElementById('count-my-shifts-worker').textContent = myShifts.length;
+      document.getElementById('count-todo-worker').textContent = todoShifts.length;
+      document.getElementById('count-done-worker').textContent = doneShifts.length;
 
       const feed = document.getElementById('worker-feed');
       feed.innerHTML = '';
@@ -3648,7 +3682,7 @@ Codice Riferimento: INPS-LF-2026-NA-${currentFiscalShift.id}`;
             `;
           }
           availableShifts.forEach(shift => {
-            const isVeryClose = shift.distanceKm <= 3.0;
+            const isVeryClose = shift.driveMin <= 10;
             const isSeasonal = shift.contractType === 'seasonal';
             feed.innerHTML += `
               <div class="bg-slate-900 border-2 ${shift.matchesRole ? 'border-emerald-500/80 shadow-emerald-950/50' : 'border-slate-800'} p-4 rounded-3xl shadow-xl relative transition hover:border-emerald-400">
@@ -3662,7 +3696,7 @@ Codice Riferimento: INPS-LF-2026-NA-${currentFiscalShift.id}`;
                   </div>
 
                   <span class="text-[11px] font-black px-2.5 py-0.5 rounded-full ${isVeryClose ? 'bg-emerald-400 text-slate-950 font-black shadow-md' : 'bg-slate-800 text-slate-300'}">
-                    <i class="fa-solid fa-location-arrow text-[10px]"></i> A ${shift.distanceKm.toFixed(1)} km da te
+                    <i class="fa-solid fa-car text-[10px]"></i> ~${shift.driveMin} min auto
                   </span>
                 </div>
 
@@ -3746,70 +3780,82 @@ Codice Riferimento: INPS-LF-2026-NA-${currentFiscalShift.id}`;
           </div>
         `;
 
-        if (myShifts.length === 0) {
-          feed.innerHTML = summaryHtml + `
-            <div class="text-center py-12 text-slate-500">
-              <i class="fa-solid fa-calendar-xmark text-3xl mb-2 text-slate-600"></i>
-              <p class="text-sm font-semibold">Non hai ancora turni confermati.</p>
-            </div>
-          `;
+        if (currentWorkerTab === 'todo') {
+          if (todoShifts.length === 0) {
+            feed.innerHTML = `
+              <div class="text-center py-12 text-slate-500">
+                <i class="fa-solid fa-calendar-check text-3xl mb-2 text-slate-600"></i>
+                <p class="text-sm font-semibold">Nessun turno da effettuare al momento.</p>
+                <p class="text-xs text-slate-600 mt-1">Accetta un'opportunità nella scheda 🔥 Opportunità!</p>
+              </div>
+            `;
+          } else {
+            let todoHtml = '';
+            todoShifts.forEach(shift => {
+              let statusBadge = '<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-400 border border-amber-500/30">Confermato</span>';
+              if (shift.status === 'in-service') statusBadge = '<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-cyan-500/20 text-cyan-400 border border-cyan-500/30 badge-pulse-blue">In Servizio</span>';
+              todoHtml += `
+                <div class="bg-slate-900 border border-slate-800 p-4 rounded-3xl shadow-lg space-y-2">
+                  <div class="flex items-center justify-between">
+                    <span class="text-xs font-bold text-slate-400">${shift.date} • ${shift.hours}</span>
+                    ${statusBadge}
+                  </div>
+                  <h4 class="font-black text-white text-base">${shift.employerName} — <span class="text-amber-300 text-xs">${shift.role}</span></h4>
+                  <p class="text-xs text-slate-300 font-semibold">${shift.street}, ${shift.town}</p>
+                  <div class="text-base font-black text-emerald-400 pt-1">Compenso: € ${shift.netPay.toFixed(2)}</div>
+                  ${shift.status === 'confirmed' ? `
+                    <button onclick="workerCheckIn('${shift.id}')" class="w-full bg-blue-600 hover:bg-blue-500 text-white font-black py-2.5 rounded-2xl text-xs flex items-center justify-center gap-1.5 transition shadow">
+                      <i class="fa-solid fa-location-dot"></i> Check-in / Inizia Turno
+                    </button>
+                  ` : ''}
+                  ${shift.status === 'in-service' ? `
+                    <button onclick="workerCompleteShift('${shift.id}')" class="w-full bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black py-2.5 rounded-2xl text-xs flex items-center justify-center gap-1.5 transition shadow">
+                      <i class="fa-solid fa-flag-checkered"></i> Termina Servizio & Sblocca Pagamento
+                    </button>
+                  ` : ''}
+                </div>
+              `;
+            });
+            feed.innerHTML = todoHtml;
+          }
         } else {
-          let shiftsListHtml = '';
-          myShifts.forEach(shift => {
-            let statusBadge = '<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-400 border border-amber-500/30">Confermato</span>';
-            if (shift.status === 'in-service') statusBadge = '<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-cyan-500/20 text-cyan-400 border border-cyan-500/30 badge-pulse-blue">In Servizio</span>';
-            if (shift.status === 'completed') statusBadge = '<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-400 border border-emerald-500/30">Completato ✓</span>';
+          if (doneShifts.length === 0) {
+            feed.innerHTML = summaryHtml + `
+              <div class="text-center py-8 text-slate-500">
+                <i class="fa-solid fa-folder-open text-2xl mb-2 text-slate-600"></i>
+                <p class="text-xs font-semibold">Nessun turno ancora completato.</p>
+              </div>
+            `;
+          } else {
+            let shiftsListHtml = '';
+            doneShifts.forEach(shift => {
+              let docButtonLabel = 'Documento Fiscale & Ricevuta';
+              let fiscalBadgeText = shift.fiscalBadge || (worker.hasPiva ? 'Fattura P.IVA' : 'Libretto INPS');
+              if (shift.id === 's-case1') docButtonLabel = '🧾 Fattura Elettronica XML SDI (Forfettario)';
+              else if (shift.id === 's-case2') docButtonLabel = '🏛️ Prospetto Voucher Libretto INPS';
+              else if (shift.id === 's-case3') docButtonLabel = '📋 Certificazione Extra CCNL Turismo / PrestO';
+              else if (shift.id === 's-case4') docButtonLabel = '✍️ Ricevuta Art. 2222 C.C. (Senza Ritenuta)';
 
-            let docButtonLabel = 'Documento Fiscale & Ricevuta';
-            let fiscalBadgeText = shift.fiscalBadge || (worker.hasPiva ? 'Fattura P.IVA' : 'Libretto INPS');
-            
-            if (shift.id === 's-case1') {
-              docButtonLabel = '🧾 Fattura Elettronica XML SDI (Forfettario)';
-            } else if (shift.id === 's-case2') {
-              docButtonLabel = '🏛️ Prospetto Voucher Libretto INPS';
-            } else if (shift.id === 's-case3') {
-              docButtonLabel = '📋 Certificazione Extra CCNL Turismo / PrestO';
-            } else if (shift.id === 's-case4') {
-              docButtonLabel = '✍️ Ricevuta Art. 2222 C.C. (Senza Ritenuta)';
-            }
-
-            shiftsListHtml += `
-              <div class="bg-slate-900 border border-slate-800 p-4 rounded-3xl shadow-lg space-y-2">
-                <div class="flex items-center justify-between">
-                  <span class="text-xs font-bold text-slate-400">${shift.date} • ${shift.hours}</span>
-                  ${statusBadge}
-                </div>
-                <div class="flex items-center justify-between">
-                  <h4 class="font-black text-white text-base">${shift.employerName}</h4>
-                  <span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-slate-800 text-amber-300 border border-slate-700">
-                    ${fiscalBadgeText}
-                  </span>
-                </div>
-                <p class="text-xs text-slate-300 font-semibold">${shift.street}, ${shift.town}</p>
-                <div class="text-xs text-slate-400">${shift.notes}</div>
-                <div class="text-base font-black text-emerald-400 pt-1">Compenso: € ${shift.netPay.toFixed(2)}</div>
-
-                ${shift.status === 'confirmed' ? `
-                  <button onclick="workerCheckIn('${shift.id}')" class="w-full bg-blue-600 hover:bg-blue-500 text-white font-black py-2.5 rounded-2xl text-xs flex items-center justify-center gap-1.5 transition shadow">
-                    <i class="fa-solid fa-location-dot"></i> Check-in / Inizia Turno
-                  </button>
-                ` : ''}
-
-                ${shift.status === 'in-service' ? `
-                  <button onclick="workerCompleteShift('${shift.id}')" class="w-full bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black py-2.5 rounded-2xl text-xs flex items-center justify-center gap-1.5 transition shadow">
-                    <i class="fa-solid fa-flag-checkered"></i> Termina Servizio & Sblocca Pagamento
-                  </button>
-                ` : ''}
-
-                ${shift.status === 'completed' ? `
+              shiftsListHtml += `
+                <div class="bg-slate-900 border border-slate-800 p-4 rounded-3xl shadow-lg space-y-2">
+                  <div class="flex items-center justify-between">
+                    <span class="text-xs font-bold text-slate-400">${shift.date} • ${shift.hours}</span>
+                    <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-400 border border-emerald-500/30">Completato ✓</span>
+                  </div>
+                  <div class="flex items-center justify-between">
+                    <h4 class="font-black text-white text-base">${shift.employerName}</h4>
+                    <span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-slate-800 text-amber-300 border border-slate-700">${fiscalBadgeText}</span>
+                  </div>
+                  <p class="text-xs text-slate-300 font-semibold">${shift.street}, ${shift.town}</p>
+                  <div class="text-base font-black text-emerald-400 pt-1">Compenso: € ${shift.netPay.toFixed(2)}</div>
                   <button onclick="openFiscalDocModal('${shift.id}')" class="w-full mt-2 bg-gradient-to-r from-slate-950 to-slate-900 hover:from-slate-900 hover:to-slate-800 text-emerald-400 hover:text-emerald-300 font-black py-2.5 rounded-2xl text-xs flex items-center justify-center gap-1.5 border border-emerald-500/40 shadow transition">
                     <i class="fa-solid fa-file-invoice"></i> ${docButtonLabel}
                   </button>
-                ` : ''}
-              </div>
-            `;
-          });
-          feed.innerHTML = summaryHtml + shiftsListHtml;
+                </div>
+              `;
+            });
+            feed.innerHTML = summaryHtml + shiftsListHtml;
+          }
         }
       }
     }
@@ -3840,7 +3886,19 @@ Codice Riferimento: INPS-LF-2026-NA-${currentFiscalShift.id}`;
       const activeShifts = myShifts.filter(s => s.status !== 'completed');
       const completedShifts = myShifts.filter(s => s.status === 'completed');
 
+      const pastRoles = myShifts.map(s => s.role.toLowerCase().split(' ')[0]);
+      const recommendedWorkers = workers.map(w => {
+        const driveMin = calculateDriveMinutes(currentEmp.town, w.town);
+        const matchesHistory = pastRoles.some(pr => w.roles.some(r => r.toLowerCase().includes(pr)));
+        const score = (matchesHistory ? 100 : 0) + (w.available ? 20 : 0) - driveMin;
+        return { ...w, driveMin, matchesHistory, score };
+      }).sort((a, b) => b.score - a.score);
+
       document.getElementById('count-emp-active').textContent = activeShifts.length;
+      const cntProf = document.getElementById('count-emp-profiles');
+      if (cntProf) cntProf.textContent = recommendedWorkers.length;
+      const cntHis = document.getElementById('count-emp-history');
+      if (cntHis) cntHis.textContent = completedShifts.length;
 
       const feed = document.getElementById('employer-feed');
       feed.innerHTML = '';
@@ -3930,6 +3988,43 @@ Codice Riferimento: INPS-LF-2026-NA-${currentFiscalShift.id}`;
             `;
           });
         }
+      } else if (currentEmployerTab === 'profiles') {
+        feed.innerHTML = `
+          <div class="bg-amber-500/10 border border-amber-400/40 rounded-2xl px-3.5 py-2 text-[11px] text-amber-200 flex items-center justify-between mb-1">
+            <span class="font-black"><i class="fa-solid fa-star text-amber-400"></i> Profili consigliati per ${currentEmp.name}</span>
+            <span class="text-[10px] text-slate-400">In base a storico &amp; zona</span>
+          </div>
+        `;
+        recommendedWorkers.forEach(w => {
+          const mainRole = w.roles[0] || 'Cameriere Sala';
+          feed.innerHTML += `
+            <div class="bg-slate-900 border ${w.matchesHistory ? 'border-amber-400/60' : 'border-slate-800'} p-3.5 rounded-3xl shadow-lg space-y-2.5">
+              <div class="flex items-start justify-between gap-2">
+                <div class="flex items-center gap-2.5">
+                  <div class="w-10 h-10 rounded-2xl bg-gradient-to-tr from-blue-600 to-emerald-500 text-white font-black flex items-center justify-center text-sm shadow">
+                    ${w.name[0]}${w.surname ? w.surname[0] : ''}
+                  </div>
+                  <div>
+                    <div class="font-black text-white text-sm flex items-center gap-1.5">
+                      <span>${w.name} ${w.surname}</span>
+                      ${w.matchesHistory ? '<span class="text-[9px] px-1.5 py-0.5 rounded bg-amber-400 text-slate-950 font-black">★ Match Storico</span>' : ''}
+                    </div>
+                    <div class="text-[11px] text-emerald-400 font-bold">${w.roles.join(' • ')}</div>
+                  </div>
+                </div>
+                <span class="text-[10px] font-black px-2 py-0.5 rounded-full bg-slate-800 text-blue-300">
+                  <i class="fa-solid fa-car text-[9px]"></i> ~${w.driveMin} min
+                </span>
+              </div>
+              <div class="flex items-center justify-between text-[11px] text-slate-400 pt-1 border-t border-slate-800">
+                <span>★ ${w.rating} • ${w.town} • Min ${w.minRate}€/h</span>
+                <button onclick="quickSelectRoleAndOpen('${mainRole}')" class="px-3 py-1.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-white font-black text-[10px] transition">
+                  + Richiedi ora
+                </button>
+              </div>
+            </div>
+          `;
+        });
       } else {
         if (completedShifts.length === 0) {
           feed.innerHTML = `<div class="text-center py-12 text-slate-500 text-xs">Nessun turno concluso nello storico.</div>`;
