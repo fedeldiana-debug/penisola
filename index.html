@@ -254,7 +254,7 @@
     <span id="toast-message">Notifica</span>
   </div>
 
-  <!-- MODAL ACCESSO / CREDENZIALI RAPIDE -->
+  <!-- MODAL ACCESSO / CREDENZIALI & PRIMO INGRESSO -->
   <div id="modal-auth" class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="bg-white text-slate-900 border-2 border-slate-200 rounded-3xl max-w-md w-full p-6 shadow-2xl space-y-4">
       <div class="flex items-center justify-between border-b border-slate-200 pb-3">
@@ -262,16 +262,52 @@
           <img src="logo_vicinato_icona_whatsapp.jpg" alt="Logo" class="w-9 h-9 rounded-xl object-cover border border-slate-200">
           <div>
             <h3 id="auth-modal-title" class="font-black text-base text-slate-900">Accesso App</h3>
-            <p class="text-[11px] text-slate-500">Vicinato Lavoro Sorrento • Accesso Riservato</p>
+            <p class="text-[11px] text-slate-500">Vicinato Lavoro Sorrento • Accesso con Credenziali</p>
           </div>
         </div>
         <button onclick="closeAuthModal()" class="text-slate-400 hover:text-slate-700 text-lg"><i class="fa-solid fa-xmark"></i></button>
       </div>
 
-      <form onsubmit="handleAuthSubmit(event)" class="space-y-3">
+      <!-- Switch Login PIN vs Primo Accesso -->
+      <div class="grid grid-cols-2 gap-1.5 bg-slate-100 p-1 rounded-2xl text-xs font-bold">
+        <button type="button" id="auth-tab-login" onclick="setAuthMode('login')" class="py-2 rounded-xl bg-white text-slate-900 shadow font-black transition">🔑 Ho già un PIN</button>
+        <button type="button" id="auth-tab-register" onclick="setAuthMode('register')" class="py-2 rounded-xl text-slate-600 hover:text-slate-900 transition">📝 1ª Iscrizione</button>
+      </div>
+
+      <!-- FORM 1: ACCESSO CON PIN -->
+      <form id="form-auth-login" onsubmit="handlePinLogin(event)" class="space-y-3">
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">Inserisci il tuo PIN personale (4 cifre)</label>
+          <input type="password" id="auth-login-pin" maxlength="4" pattern="[0-9]{4}" placeholder="Es. 1111" required class="w-full bg-slate-50 border border-slate-300 rounded-xl p-3 text-center text-lg font-black tracking-[0.5em] focus:outline-none focus:border-emerald-500">
+        </div>
+        <button type="submit" id="auth-login-btn" class="w-full bg-emerald-600 hover:bg-emerald-500 text-white font-black py-3 rounded-2xl text-xs uppercase tracking-wider transition shadow-lg">
+          Accedi al Tuo Profilo →
+        </button>
+
+        <div id="auth-test-pins-box" class="bg-slate-50 border border-slate-200 rounded-2xl p-3 space-y-1.5">
+          <div class="text-[10px] font-black uppercase text-slate-500">🧪 Profili Test Casistiche Reali (clicca o digita PIN):</div>
+          <div class="grid grid-cols-2 gap-1.5 text-[10px]">
+            <button type="button" onclick="quickLoginWithPin('1111')" class="p-2 rounded-xl bg-white border border-emerald-300 hover:bg-emerald-50 text-left font-bold text-slate-800">
+              <span class="text-emerald-700 font-black">1111</span> • Diana<br><span class="text-[9px] text-slate-500">Autonomo CON P.IVA (Pulizie)</span>
+            </button>
+            <button type="button" onclick="quickLoginWithPin('2222')" class="p-2 rounded-xl bg-white border border-blue-300 hover:bg-blue-50 text-left font-bold text-slate-800">
+              <span class="text-blue-700 font-black">2222</span> • Laura<br><span class="text-[9px] text-slate-500">Autonomo SENZA P.IVA</span>
+            </button>
+            <button type="button" onclick="quickLoginWithPin('3333')" class="p-2 rounded-xl bg-white border border-amber-300 hover:bg-amber-50 text-left font-bold text-slate-800">
+              <span class="text-amber-700 font-black">3333</span> • Marco<br><span class="text-[9px] text-slate-500">Extra / UniLav Sala</span>
+            </button>
+            <button type="button" onclick="quickLoginWithPin('4444')" class="p-2 rounded-xl bg-white border border-slate-300 hover:bg-slate-100 text-left font-bold text-slate-800">
+              <span class="text-slate-700 font-black">4444</span> • Mario<br><span class="text-[9px] text-slate-500">Tecnico Manutentore P.IVA</span>
+            </button>
+          </div>
+        </div>
+      </form>
+
+      <!-- FORM 2: PRIMO ACCESSO (GENERA NUOVO PROFILO + APRE SCHEDA ISCRIZIONE) -->
+      <form id="form-auth-register" onsubmit="handleAuthSubmit(event)" class="hidden space-y-3">
         <div>
           <label class="block text-xs font-bold text-slate-700 mb-1">Nome / Nome Attività</label>
-          <input type="text" id="auth-name" required placeholder="Es. Marco Russo oppure Ristorante Il Mare" class="w-full bg-slate-50 border border-slate-300 rounded-xl p-2.5 text-xs font-semibold focus:outline-none focus:border-emerald-500">
+          <input type="text" id="auth-name" required placeholder="Es. Giulia Rossi" class="w-full bg-slate-50 border border-slate-300 rounded-xl p-2.5 text-xs font-semibold focus:outline-none focus:border-emerald-500">
         </div>
         <div class="grid grid-cols-2 gap-2.5">
           <div>
@@ -286,8 +322,8 @@
             </select>
           </div>
           <div>
-            <label class="block text-xs font-bold text-slate-700 mb-1">PIN Personale (4 cifre)</label>
-            <input type="password" id="auth-pin" maxlength="4" pattern="[0-9]{4}" placeholder="Es. 1234" required class="w-full bg-slate-50 border border-slate-300 rounded-xl p-2.5 text-xs font-bold tracking-widest">
+            <label class="block text-xs font-bold text-slate-700 mb-1">Scegli PIN (4 cifre)</label>
+            <input type="password" id="auth-pin" maxlength="4" pattern="[0-9]{4}" placeholder="Es. 5678" required class="w-full bg-slate-50 border border-slate-300 rounded-xl p-2.5 text-xs font-bold tracking-widest">
           </div>
         </div>
         <div>
@@ -295,16 +331,9 @@
           <input type="text" id="auth-contact" required placeholder="Es. 333 1234567" class="w-full bg-slate-50 border border-slate-300 rounded-xl p-2.5 text-xs font-semibold">
         </div>
         <button type="submit" id="auth-submit-btn" class="w-full bg-emerald-600 hover:bg-emerald-500 text-white font-black py-3 rounded-2xl text-xs uppercase tracking-wider transition shadow-lg">
-          Entra &amp; Salva Credenziali
+          Registrati &amp; Compila Scheda Dati →
         </button>
       </form>
-
-      <div class="pt-2 border-t border-slate-200 text-center space-y-2">
-        <button onclick="enterDemoAccount()" type="button" class="w-full py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition">
-          Oppure entra subito in Modalità Anteprima (Senza registrazione) →
-        </button>
-        <p class="text-[10px] text-slate-400">Su telefono puoi installare l'app sulla schermata Home dal menu del browser.</p>
-      </div>
     </div>
   </div>
 
@@ -451,13 +480,22 @@
             <span class="px-2 py-0.5 rounded-full bg-slate-950 text-amber-300 text-[10px] font-black" id="count-available-worker">0</span>
           </button>
           <button onclick="setWorkerTab('todo')" id="tab-worker-todo" class="py-2.5 px-1.5 rounded-xl bg-slate-900 text-slate-300 hover:text-white border border-slate-800 transition flex flex-col items-center justify-center gap-0.5 text-[11px] font-bold leading-tight">
-            <span>📅 Da Effettuare</span>
+            <span>📅 Il Mio Calendario</span>
             <span class="px-2 py-0.5 rounded-full bg-slate-800 text-slate-300 text-[10px] font-black" id="count-todo-worker">0</span>
           </button>
           <button onclick="setWorkerTab('done')" id="tab-worker-done" class="py-2.5 px-1.5 rounded-xl bg-slate-900 text-slate-300 hover:text-white border border-slate-800 transition flex flex-col items-center justify-center gap-0.5 text-[11px] font-bold leading-tight">
             <span>✅ Effettuati</span>
             <span class="px-2 py-0.5 rounded-full bg-slate-800 text-slate-300 text-[10px] font-black" id="count-done-worker">0</span>
           </button>
+        </div>
+
+        <!-- Banner Promemoria Giorno Prima del Lavoro -->
+        <div id="worker-reminder-banner" class="hidden mx-3 mt-2 bg-gradient-to-r from-amber-500/20 to-orange-500/20 border-2 border-amber-400 rounded-2xl p-3 text-xs text-amber-200 flex items-center justify-between gap-2 shadow-lg">
+          <div class="flex items-center gap-2">
+            <i class="fa-solid fa-bell text-amber-400 text-base animate-bounce"></i>
+            <span id="worker-reminder-text" class="font-bold">Promemoria: hai un lavoro confermato domani!</span>
+          </div>
+          <button onclick="setWorkerTab('todo')" class="px-2.5 py-1 rounded-xl bg-amber-400 text-slate-950 font-black text-[10px] shrink-0">Vedi</button>
         </div>
 
         <!-- Worker Turn Feed -->
@@ -2052,9 +2090,64 @@
       return Math.max(5, Math.round(km * 2.8));
     }
 
+    function getOffsetISODate(daysOffset) {
+      const d = new Date();
+      d.setDate(d.getDate() + daysOffset);
+      return d.toISOString().slice(0, 10);
+    }
+
     const INITIAL_WORKERS = [
       {
+        id: 'w_diana',
+        pin: '1111',
+        name: 'Diana',
+        surname: 'Esposito',
+        age: 34,
+        gender: 'Donna',
+        cf: 'SPTDNA92A41L259U',
+        street: 'Corso Italia, 185',
+        town: 'Piano di Sorrento',
+        hasPiva: true,
+        pivaNumber: '09128370635',
+        pivaRegime: 'Autonomo CON P.IVA (Forfettario RF19)',
+        targetPref: 'Entrambi',
+        roles: ['Pulizie Profonde (Check-out B&B)', 'Pulizie Ordinarie Casa / B&B', 'Stiro Panni & Guardaroba'],
+        maxKm: 15,
+        timePref: 'Mattutini (08-14)',
+        minRate: 14,
+        rating: 5.0,
+        shifts: 18,
+        available: true,
+        phone: '+39 339 8877665',
+        totalEarned: 340.00
+      },
+      {
+        id: 'w_laura',
+        pin: '2222',
+        name: 'Laura',
+        surname: 'De Luca',
+        age: 29,
+        gender: 'Donna',
+        cf: 'DLCLRA97B52I862W',
+        street: 'Via San Renato, 12',
+        town: 'Sorrento',
+        hasPiva: false,
+        pivaNumber: '',
+        pivaRegime: 'Autonomo SENZA P.IVA (Ritenuta 20% / Libretto INPS)',
+        targetPref: 'Entrambi',
+        roles: ['Pulizie Ordinarie Casa / B&B', 'Babysitter', 'Stiro Panni & Guardaroba'],
+        maxKm: 15,
+        timePref: 'Mattutini (08-14)',
+        minRate: 10,
+        rating: 4.9,
+        shifts: 9,
+        available: true,
+        phone: '+39 338 5544332',
+        totalEarned: 165.00
+      },
+      {
         id: 'w_mario',
+        pin: '4444',
         name: 'Mario',
         surname: 'Rossi',
         age: 38,
@@ -2077,30 +2170,8 @@
         totalEarned: 125.00
       },
       {
-        id: 'w_diana',
-        name: 'Diana',
-        surname: 'Esposito',
-        age: 29,
-        gender: 'Donna',
-        cf: 'SPTDNA95A41L259U',
-        street: 'Corso Italia, 185',
-        town: 'Piano di Sorrento',
-        hasPiva: false,
-        pivaNumber: '',
-        pivaRegime: 'Non soggetto (Lavoro Occasionale / Libretto Famiglia)',
-        targetPref: 'Entrambi',
-        roles: ['Pulizie Ordinarie Casa / B&B', 'Pulizie Profonde (Check-out B&B)', 'Stiro Panni & Guardaroba', 'Babysitter'],
-        maxKm: 10,
-        timePref: 'Mattutini (08-14)',
-        minRate: 10,
-        rating: 5.0,
-        shifts: 18,
-        available: true,
-        phone: '+39 339 8877665',
-        totalEarned: 92.00
-      },
-      {
         id: 'w1',
+        pin: '3333',
         name: 'Marco',
         surname: 'Russo',
         age: 26,
@@ -2110,10 +2181,10 @@
         town: 'Sorrento',
         hasPiva: false,
         pivaNumber: '',
-        pivaRegime: 'Occasionale',
+        pivaRegime: 'Extra Ristorazione (UniLav / Busta Paga)',
         targetPref: 'Strutture',
         roles: ['Cameriere Sala', 'Barista / Bartender'],
-        maxKm: 10,
+        maxKm: 15,
         timePref: 'Qualsiasi',
         minRate: 12,
         rating: 4.9,
@@ -2404,6 +2475,56 @@
         rating: null
       },
       {
+        id: 's-cal-diana1',
+        casistica: 'standard',
+        employerId: 'e4',
+        employerName: 'Casa Vacanze Le Sirene',
+        employerType: 'Struttura',
+        street: 'Via Fuorimura, 14',
+        town: 'Sorrento',
+        notes: 'Pulizie Check-out 2 Suite + cambio biancheria (Fattura P.IVA)',
+        role: 'Pulizie Profonde (Check-out B&B)',
+        date: 'Domani',
+        isoDate: getOffsetISODate(1),
+        hours: '10:00 - 13:00 (3h)',
+        durationHours: 3,
+        hourlyRate: 16,
+        netPay: 48,
+        feeRatePercent: 15,
+        fee: 7.20,
+        totalCost: 55.20,
+        dressCode: 'Prodotti forniti in loco',
+        status: 'confirmed',
+        assignedWorkerId: 'w_diana',
+        workerCheckedIn: false,
+        rating: null
+      },
+      {
+        id: 's-cal-laura1',
+        casistica: 'standard',
+        employerId: 'e3',
+        employerName: 'Famiglia Maresca (Privato)',
+        employerType: 'Privato',
+        street: 'Via Iommella Grande, 24',
+        town: "Sant'Agnello",
+        notes: 'Pulizie domestiche + stiro (Libretto Famiglia INPS)',
+        role: 'Pulizie Ordinarie Casa / B&B',
+        date: 'Domani',
+        isoDate: getOffsetISODate(1),
+        hours: '09:00 - 12:00 (3h)',
+        durationHours: 3,
+        hourlyRate: 10,
+        netPay: 30,
+        feeRatePercent: 15,
+        fee: 4.50,
+        totalCost: 34.50,
+        dressCode: 'Comodo',
+        status: 'confirmed',
+        assignedWorkerId: 'w_laura',
+        workerCheckedIn: false,
+        rating: null
+      },
+      {
         id: 's-204',
         casistica: 'standard',
         employerId: 'e4',
@@ -2490,9 +2611,9 @@
 
     function init() {
       try {
-        const storedWorkers = safeGetStorage('jm_workers_v7');
+        const storedWorkers = safeGetStorage('jm_workers_v8');
         const storedEmployers = safeGetStorage('jm_employers_v7');
-        const storedShifts = safeGetStorage('jm_shifts_v8');
+        const storedShifts = safeGetStorage('jm_shifts_v9');
         const storedRate = safeGetStorage('jm_platform_rate_v7');
 
         if (storedWorkers) {
@@ -2540,9 +2661,9 @@
     }
 
     function saveState() {
-      safeSetStorage('jm_workers_v7', JSON.stringify(workers));
+      safeSetStorage('jm_workers_v8', JSON.stringify(workers));
       safeSetStorage('jm_employers_v7', JSON.stringify(employers));
-      safeSetStorage('jm_shifts_v8', JSON.stringify(shifts));
+      safeSetStorage('jm_shifts_v9', JSON.stringify(shifts));
       safeSetStorage('jm_platform_rate_v7', platformCommissionRate.toString());
       safeSetStorage('jm_launch_mode_v7', launchMode.toString());
     }
@@ -3512,23 +3633,79 @@ Codice Riferimento: INPS-LF-2026-NA-${currentFiscalShift.id}`;
       });
     }
 
+    let calendarCursor = new Date();
+    let selectedCalendarISO = getOffsetISODate(1);
+
     function openRoleAccess(role) {
       pendingAuthRole = role;
-      const savedAuth = safeGetStorage('jm_user_auth_' + role);
-      if (savedAuth) {
-        switchView(role);
-        return;
-      }
       const titleEl = document.getElementById('auth-modal-title');
-      const btnEl = document.getElementById('auth-submit-btn');
+      const loginBtnEl = document.getElementById('auth-login-btn');
+      const submitBtnEl = document.getElementById('auth-submit-btn');
+      const testBox = document.getElementById('auth-test-pins-box');
       if (role === 'worker') {
         if (titleEl) titleEl.textContent = 'Accesso App Lavoratori';
-        if (btnEl) btnEl.className = 'w-full bg-emerald-600 hover:bg-emerald-500 text-white font-black py-3 rounded-2xl text-xs uppercase tracking-wider transition shadow-lg';
+        if (loginBtnEl) loginBtnEl.className = 'w-full bg-emerald-600 hover:bg-emerald-500 text-white font-black py-3 rounded-2xl text-xs uppercase tracking-wider transition shadow-lg';
+        if (submitBtnEl) submitBtnEl.className = 'w-full bg-emerald-600 hover:bg-emerald-500 text-white font-black py-3 rounded-2xl text-xs uppercase tracking-wider transition shadow-lg';
+        if (testBox) testBox.classList.remove('hidden');
       } else {
         if (titleEl) titleEl.textContent = 'Accesso App Chi Assume';
-        if (btnEl) btnEl.className = 'w-full bg-blue-600 hover:bg-blue-500 text-white font-black py-3 rounded-2xl text-xs uppercase tracking-wider transition shadow-lg';
+        if (loginBtnEl) loginBtnEl.className = 'w-full bg-blue-600 hover:bg-blue-500 text-white font-black py-3 rounded-2xl text-xs uppercase tracking-wider transition shadow-lg';
+        if (submitBtnEl) submitBtnEl.className = 'w-full bg-blue-600 hover:bg-blue-500 text-white font-black py-3 rounded-2xl text-xs uppercase tracking-wider transition shadow-lg';
+        if (testBox) testBox.classList.add('hidden');
       }
+      setAuthMode('login');
       document.getElementById('modal-auth').classList.remove('hidden');
+    }
+
+    function setAuthMode(mode) {
+      const formLogin = document.getElementById('form-auth-login');
+      const formReg = document.getElementById('form-auth-register');
+      const tabLogin = document.getElementById('auth-tab-login');
+      const tabReg = document.getElementById('auth-tab-register');
+      if (mode === 'login') {
+        if (formLogin) formLogin.classList.remove('hidden');
+        if (formReg) formReg.classList.add('hidden');
+        if (tabLogin) tabLogin.className = 'py-2 rounded-xl bg-white text-slate-900 shadow font-black transition';
+        if (tabReg) tabReg.className = 'py-2 rounded-xl text-slate-600 hover:text-slate-900 transition';
+      } else {
+        if (formLogin) formLogin.classList.add('hidden');
+        if (formReg) formReg.classList.remove('hidden');
+        if (tabReg) tabReg.className = 'py-2 rounded-xl bg-white text-slate-900 shadow font-black transition';
+        if (tabLogin) tabLogin.className = 'py-2 rounded-xl text-slate-600 hover:text-slate-900 transition';
+      }
+    }
+
+    function quickLoginWithPin(pin) {
+      const pinInput = document.getElementById('auth-login-pin');
+      if (pinInput) pinInput.value = pin;
+      loginByPin(pin);
+    }
+
+    function handlePinLogin(e) {
+      e.preventDefault();
+      const pin = document.getElementById('auth-login-pin').value.trim();
+      loginByPin(pin);
+    }
+
+    function loginByPin(pin) {
+      if (pendingAuthRole === 'worker') {
+        const matched = workers.find(w => w.pin === pin);
+        if (!matched) {
+          showToast('PIN non trovato! Usa 1111, 2222, 3333, 4444 oppure fai 1ª Iscrizione.');
+          return;
+        }
+        currentWorkerId = matched.id;
+        closeAuthModal();
+        switchView('worker');
+        showToast(`Benvenuto/a ${matched.name} (${matched.hasPiva ? 'Autonomo P.IVA' : 'Senza P.IVA'})!`);
+      } else {
+        closeAuthModal();
+        switchView('employer');
+        showToast('Accesso Committente confermato!');
+      }
+      if (deferredInstallPrompt) {
+        try { deferredInstallPrompt.prompt(); } catch (err) {}
+      }
     }
 
     function closeAuthModal() {
@@ -3541,17 +3718,45 @@ Codice Riferimento: INPS-LF-2026-NA-${currentFiscalShift.id}`;
       const town = document.getElementById('auth-town').value;
       const pin = document.getElementById('auth-pin').value.trim();
       const contact = document.getElementById('auth-contact').value.trim();
-      safeSetStorage('jm_user_auth_' + pendingAuthRole, JSON.stringify({ fullName, town, pin, contact }));
 
       if (pendingAuthRole === 'worker') {
-        const w = workers.find(x => x.id === currentWorkerId) || workers[0];
-        if (w && fullName) {
-          const parts = fullName.split(' ');
-          w.name = parts[0];
-          w.surname = parts.slice(1).join(' ') || '';
-          w.town = town;
-          w.phone = contact;
-        }
+        const parts = fullName.split(' ');
+        const newId = 'w_user_' + Date.now().toString().slice(-4);
+        const newWorker = {
+          id: newId,
+          pin: pin,
+          name: parts[0] || fullName,
+          surname: parts.slice(1).join(' ') || '',
+          age: 30,
+          gender: 'Donna',
+          cf: '',
+          street: 'Centro',
+          town: town,
+          hasPiva: false,
+          pivaNumber: '',
+          pivaRegime: 'Da completare in scheda',
+          targetPref: 'Entrambi',
+          roles: ['Cameriere Sala', 'Pulizie Ordinarie Casa / B&B'],
+          maxKm: 15,
+          timePref: 'Qualsiasi',
+          minRate: 12,
+          rating: 5.0,
+          shifts: 0,
+          available: true,
+          phone: contact,
+          totalEarned: 0
+        };
+        workers.unshift(newWorker);
+        currentWorkerId = newId;
+        saveState();
+        renderAll();
+        closeAuthModal();
+        switchView('worker');
+        // Primo ingresso: apre subito la schermata di iscrizione completa!
+        setTimeout(() => {
+          openWorkerProfileModal();
+          showToast('1° Accesso creato! Completa ora i tuoi dati fiscali e mansioni.');
+        }, 200);
       } else {
         const emp = employers.find(x => x.id === currentEmployerId) || employers[0];
         if (emp && fullName) {
@@ -3559,23 +3764,40 @@ Codice Riferimento: INPS-LF-2026-NA-${currentFiscalShift.id}`;
           emp.town = town;
           emp.phone = contact;
         }
-      }
-      saveState();
-      renderAll();
-      closeAuthModal();
-      switchView(pendingAuthRole);
-      showToast(`Benvenuto ${fullName}! Accesso salvato.`);
-      if (deferredInstallPrompt) {
-        try { deferredInstallPrompt.prompt(); } catch (err) {}
+        saveState();
+        renderAll();
+        closeAuthModal();
+        switchView('employer');
+        setTimeout(() => {
+          openEmployerProfileModal();
+          showToast('1° Accesso creato! Completa i dati aziendali / commercialista.');
+        }, 200);
       }
     }
 
-    function enterDemoAccount() {
-      closeAuthModal();
-      switchView(pendingAuthRole);
-      showToast('Accesso in modalità anteprima attivato.');
-      if (deferredInstallPrompt) {
-        try { deferredInstallPrompt.prompt(); } catch (err) {}
+    function changeCalendarMonth(delta) {
+      calendarCursor.setMonth(calendarCursor.getMonth() + delta);
+      renderWorkerApp();
+    }
+
+    function selectCalendarDay(iso) {
+      selectedCalendarISO = iso;
+      renderWorkerApp();
+    }
+
+    function triggerDayBeforeNotification(customText) {
+      const msg = customText || '⏰ Promemoria Vicinato Lavoro: hai un turno confermato domani! Controlla orario e indirizzo nel tuo Calendario.';
+      showToast(msg);
+      if (typeof Notification !== 'undefined') {
+        if (Notification.permission === 'granted') {
+          new Notification('Vicinato Lavoro Sorrento', { body: msg, icon: 'logo_vicinato_icona_whatsapp.jpg' });
+        } else if (Notification.permission !== 'denied') {
+          Notification.requestPermission().then(perm => {
+            if (perm === 'granted') {
+              new Notification('Vicinato Lavoro Sorrento', { body: msg, icon: 'logo_vicinato_icona_whatsapp.jpg' });
+            }
+          });
+        }
       }
     }
 
@@ -3628,6 +3850,20 @@ Codice Riferimento: INPS-LF-2026-NA-${currentFiscalShift.id}`;
       document.getElementById('count-available-worker').textContent = availableShifts.length;
       document.getElementById('count-todo-worker').textContent = todoShifts.length;
       document.getElementById('count-done-worker').textContent = doneShifts.length;
+
+      // Controllo notifica giorno prima del lavoro
+      const tomorrowISO = getOffsetISODate(1);
+      const tomorrowShift = todoShifts.find(s => (s.isoDate || (s.date === 'Domani' ? tomorrowISO : getOffsetISODate(0))) === tomorrowISO);
+      const remBanner = document.getElementById('worker-reminder-banner');
+      const remText = document.getElementById('worker-reminder-text');
+      if (remBanner && remText) {
+        if (tomorrowShift) {
+          remText.textContent = `Promemoria Domani: ${tomorrowShift.role} da ${tomorrowShift.employerName} (${tomorrowShift.hours})`;
+          remBanner.classList.remove('hidden');
+        } else {
+          remBanner.classList.add('hidden');
+        }
+      }
 
       const feed = document.getElementById('worker-feed');
       feed.innerHTML = '';
@@ -3781,27 +4017,62 @@ Codice Riferimento: INPS-LF-2026-NA-${currentFiscalShift.id}`;
         `;
 
         if (currentWorkerTab === 'todo') {
-          if (todoShifts.length === 0) {
-            feed.innerHTML = `
-              <div class="text-center py-12 text-slate-500">
-                <i class="fa-solid fa-calendar-check text-3xl mb-2 text-slate-600"></i>
-                <p class="text-sm font-semibold">Nessun turno da effettuare al momento.</p>
-                <p class="text-xs text-slate-600 mt-1">Accetta un'opportunità nella scheda 🔥 Opportunità!</p>
+          const year = calendarCursor.getFullYear();
+          const month = calendarCursor.getMonth();
+          const monthNames = ['Gennaio', 'Febbraio', 'Marzo', 'Aprile', 'Maggio', 'Giugno', 'Luglio', 'Agosto', 'Settembre', 'Ottobre', 'Novembre', 'Dicembre'];
+          const firstDay = new Date(year, month, 1).getDay(); // 0=Dom
+          const startOffset = firstDay === 0 ? 6 : firstDay - 1; // Lun=0
+          const daysInMonth = new Date(year, month + 1, 0).getDate();
+          const todayISO = getOffsetISODate(0);
+          const tomorrowISO = getOffsetISODate(1);
+
+          // Mappa isoDate -> turni confermati
+          const shiftByDate = {};
+          todoShifts.forEach(s => {
+            const iso = s.isoDate || (s.date && s.date.includes('Domani') ? tomorrowISO : todayISO);
+            if (!shiftByDate[iso]) shiftByDate[iso] = [];
+            shiftByDate[iso].push(s);
+          });
+
+          let daysCells = '';
+          for (let i = 0; i < startOffset; i++) {
+            daysCells += `<div class="p-2"></div>`;
+          }
+          for (let d = 1; d <= daysInMonth; d++) {
+            const iso = `${year}-${String(month + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+            const hasJob = shiftByDate[iso] && shiftByDate[iso].length > 0;
+            const isSelected = selectedCalendarISO === iso;
+            const isToday = iso === todayISO;
+            daysCells += `
+              <button type="button" onclick="selectCalendarDay('${iso}')" class="relative p-1.5 rounded-xl text-xs font-bold transition flex flex-col items-center justify-center ${isSelected ? 'bg-amber-400 text-slate-950 font-black ring-2 ring-white' : hasJob ? 'bg-emerald-500/30 text-emerald-200 border border-emerald-400 font-black hover:bg-emerald-500/40' : isToday ? 'bg-slate-800 text-white border border-slate-600' : 'text-slate-300 hover:bg-slate-800'}">
+                <span>${d}</span>
+                ${hasJob ? '<span class="w-1.5 h-1.5 rounded-full bg-amber-400 mt-0.5"></span>' : ''}
+              </button>
+            `;
+          }
+
+          const selectedShifts = shiftByDate[selectedCalendarISO] || [];
+          let selectedHtml = '';
+          if (selectedShifts.length === 0) {
+            selectedHtml = `
+              <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 text-center text-xs text-slate-400">
+                Nessun lavoro confermato per il <strong>${selectedCalendarISO.split('-').reverse().join('/')}</strong>.<br>
+                <span class="text-[11px] text-emerald-400">Clicca su un giorno evidenziato in verde sul calendario per vedere i dettagli!</span>
               </div>
             `;
           } else {
-            let todoHtml = '';
-            todoShifts.forEach(shift => {
+            selectedShifts.forEach(shift => {
               let statusBadge = '<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-400 border border-amber-500/30">Confermato</span>';
               if (shift.status === 'in-service') statusBadge = '<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-cyan-500/20 text-cyan-400 border border-cyan-500/30 badge-pulse-blue">In Servizio</span>';
-              todoHtml += `
-                <div class="bg-slate-900 border border-slate-800 p-4 rounded-3xl shadow-lg space-y-2">
+              selectedHtml += `
+                <div class="bg-slate-900 border-2 border-emerald-500/60 p-4 rounded-3xl shadow-lg space-y-2">
                   <div class="flex items-center justify-between">
-                    <span class="text-xs font-bold text-slate-400">${shift.date} • ${shift.hours}</span>
+                    <span class="text-xs font-bold text-amber-300">${shift.date} • ${shift.hours}</span>
                     ${statusBadge}
                   </div>
-                  <h4 class="font-black text-white text-base">${shift.employerName} — <span class="text-amber-300 text-xs">${shift.role}</span></h4>
+                  <h4 class="font-black text-white text-base">${shift.employerName} — <span class="text-emerald-400 text-xs">${shift.role}</span></h4>
                   <p class="text-xs text-slate-300 font-semibold">${shift.street}, ${shift.town}</p>
+                  <p class="text-[11px] text-slate-400">${shift.notes}</p>
                   <div class="text-base font-black text-emerald-400 pt-1">Compenso: € ${shift.netPay.toFixed(2)}</div>
                   ${shift.status === 'confirmed' ? `
                     <button onclick="workerCheckIn('${shift.id}')" class="w-full bg-blue-600 hover:bg-blue-500 text-white font-black py-2.5 rounded-2xl text-xs flex items-center justify-center gap-1.5 transition shadow">
@@ -3816,8 +4087,30 @@ Codice Riferimento: INPS-LF-2026-NA-${currentFiscalShift.id}`;
                 </div>
               `;
             });
-            feed.innerHTML = todoHtml;
           }
+
+          feed.innerHTML = `
+            <div class="bg-slate-900 border border-slate-800 rounded-3xl p-3.5 space-y-3 shadow-xl">
+              <div class="flex items-center justify-between">
+                <button type="button" onclick="changeCalendarMonth(-1)" class="w-8 h-8 rounded-xl bg-slate-800 hover:bg-slate-700 text-white text-xs font-black"><i class="fa-solid fa-chevron-left"></i></button>
+                <div class="text-sm font-black text-white">${monthNames[month]} ${year}</div>
+                <button type="button" onclick="changeCalendarMonth(1)" class="w-8 h-8 rounded-xl bg-slate-800 hover:bg-slate-700 text-white text-xs font-black"><i class="fa-solid fa-chevron-right"></i></button>
+              </div>
+              <div class="grid grid-cols-7 gap-1 text-center text-[10px] font-black text-slate-400 uppercase">
+                <span>Lun</span><span>Mar</span><span>Mer</span><span>Gio</span><span>Ven</span><span>Sab</span><span>Dom</span>
+              </div>
+              <div class="grid grid-cols-7 gap-1">
+                ${daysCells}
+              </div>
+              <div class="flex items-center justify-between pt-2 border-t border-slate-800 text-[10px]">
+                <span class="text-emerald-300 font-bold"><span class="inline-block w-2 h-2 rounded-full bg-emerald-400 mr-1"></span>Giorni con lavoro confermato</span>
+                <button type="button" onclick="triggerDayBeforeNotification()" class="px-2.5 py-1 rounded-lg bg-amber-400/20 border border-amber-400/50 text-amber-300 font-black hover:bg-amber-400/30">
+                  🔔 Testa Notifica
+                </button>
+              </div>
+            </div>
+            ${selectedHtml}
+          `;
         } else {
           if (doneShifts.length === 0) {
             feed.innerHTML = summaryHtml + `
